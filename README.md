@@ -10,7 +10,7 @@ xxnBot 是一款运行在 macOS（Apple Silicon `arm64`）上的本地 AI 聊天
 - **两轴正交权限与 macOS Seatbelt 沙箱**：将「执行范围（`workspace` 沙箱隔离 / `full` 本机全权）」与「确认方式（`询问` / `自动`）」拆分控制。`workspace` 档在系统层拒读 `~/.ssh`、`~/.aws`、`~/.gnupg`、`.netrc` 等敏感目录；`full` 档放开本机 CLI 调用，同时自动剥离应用自身模型 API Key 环境变量。
 - **4 种主流协议直连与钥匙串零明文存储**：原生支持 `OpenAI Responses`、`OpenAI Chat Completions`、`Anthropic Messages` 与 `Google Gemini`（原生）四类接口，提供多模型目录管理、按模型费用分账与未配价模型标注。所有密钥经独立安全窗口写入 macOS 登录钥匙串（`com.xxnbot.v2.credential`），不落 SQLite 或日志。
 - **通用 Skill、标准 MCP 与联网搜索**：支持挂载本机 Skill 目录并在输入框用 `/` 菜单直插，内置标准 MCP 服务管理与含密配置拦截导入，按需配置联网搜索。
-- **应用锁与写冻结一致性备份**：独立系统认证进程支持 Touch ID 与 macOS 登录密码锁定，锁屏不中断后台任务且系统通知不泄露聊天正文。支持导出 `.xxnbot-backup` 一致性备份、崩溃自愈恢复与跨机零信任恢复。
+- **通知与备份**。Mac 锁屏时，桌面通知只提示任务完成或需要确认，不显示聊天内容。支持导出 `.xxnbot-backup` 一致性备份、崩溃自愈恢复与跨机零信任恢复。
 - **消息反馈、脱敏诊断与一键提报**：支持对单条助手回复点赞/点踩与备注回顾，导出 `0600` 强制脱敏诊断包（自动剥离密钥、工具原始输出、私网地址与本机路径），内置一键飞书反馈提报入口。
 
 ---
@@ -20,14 +20,14 @@ xxnBot 是一款运行在 macOS（Apple Silicon `arm64`）上的本地 AI 聊天
 > 直接将下方整段指令发给你本机的任意 AI Agent（如 Claude Code、Codex、Cursor 等），Agent 将严格按确定性步骤下载安装包、校验 SHA-256、安装或覆盖 `/Applications/xxnBot.app`、清除 macOS 隔离属性并清理临时文件：
 >
 > ```text
-> 请帮我安装（或覆盖升级）xxnBot v2.1.0（macOS arm64），严格执行以下确定性步骤并在每步核对退出码：
+> 请帮我安装（或覆盖升级）xxnBot v2.2.0（macOS arm64），严格执行以下确定性步骤并在每步核对退出码：
 > 1. 确认当前设备为 macOS arm64（uname -sm 应为 Darwin arm64），若不是则停止并告知我。
 > 2. 创建临时目录 TMP_DIR=$(mktemp -d /tmp/xxnbot-install.XXXXXX)，从官方发布页下载：
->    - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.1.0/xxnBot-2.1.0-arm64.dmg
->    - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.1.0/SHA256SUMS.txt
-> 3. 在 $TMP_DIR 内执行 `shasum -a 256 -c SHA256SUMS.txt`，并确认校验值严格等于 `cb4aadf95f2594bffab84fcef0673711871d681793d521eee57253c26640d2df`；若校验失败立刻停止并删除 $TMP_DIR。
+>    - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.2.0/xxnBot-2.2.0-arm64.dmg
+>    - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.2.0/SHA256SUMS.txt
+> 3. 在 $TMP_DIR 内执行 `shasum -a 256 -c SHA256SUMS.txt`，并确认校验值严格等于 `208de1ebd4077e5b24610a30f6d187a1b6d49f4f20a5bf40a7f90aa5f6bc71ef`；若校验失败立刻停止并删除 $TMP_DIR。
 > 4. 若 xxnBot 正在运行，先温和退出（`osascript -e 'quit app "xxnBot"'` 并等待退出）。
-> 5. 只读挂载 DMG：`MOUNT_OUT=$(hdiutil attach -readonly -nobrowse -noidme "$TMP_DIR/xxnBot-2.1.0-arm64.dmg")`，提取挂载点，将 `xxnBot.app` 完整覆盖复制到 `/Applications/xxnBot.app`（先移除旧 `/Applications/xxnBot.app` 再 `ditto` 复制）。
+> 5. 只读挂载 DMG：`MOUNT_OUT=$(hdiutil attach -readonly -nobrowse -noidme "$TMP_DIR/xxnBot-2.2.0-arm64.dmg")`，提取挂载点，将 `xxnBot.app` 完整覆盖复制到 `/Applications/xxnBot.app`（先移除旧 `/Applications/xxnBot.app` 再 `ditto` 复制）。
 > 6. 执行 `xattr -cr /Applications/xxnBot.app` 清除 macOS 下载隔离属性（避免 Gatekeeper 误报「已损坏」）。
 > 7. 卸载 DMG（`hdiutil detach`）并删除 `$TMP_DIR`（严禁在 `/tmp` 残留临时文件），验证 `hdiutil info` 无残留挂载。
 > 8. 执行 `open -a /Applications/xxnBot.app` 启动应用并汇报版本号与校验结果。
@@ -37,22 +37,22 @@ xxnBot 是一款运行在 macOS（Apple Silicon `arm64`）上的本地 AI 聊天
 
 ## 当前版本
 
-- **版本号**：`2.1.0`（发布日期：`2026-12-26`）
+- **版本号**：`2.2.0`（发布日期：`2026-12-27`）
 - **支持平台**：macOS 13+（Apple Silicon `arm64`）
-- **安装包**：`xxnBot-2.1.0-arm64.dmg`
-- **SHA-256**：`cb4aadf95f2594bffab84fcef0673711871d681793d521eee57253c26640d2df`
+- **安装包**：`xxnBot-2.2.0-arm64.dmg`
+- **SHA-256**：`208de1ebd4077e5b24610a30f6d187a1b6d49f4f20a5bf40a7f90aa5f6bc71ef`
 
 ---
 
 ## 手动下载、校验与安装
 
-1. 从 [Releases 页面](https://github.com/xxn971205/xxnBot-releases/releases/tag/v2.1.0) 下载 `xxnBot-2.1.0-arm64.dmg` 与 `SHA256SUMS.txt`。
+1. 从 [Releases 页面](https://github.com/xxn971205/xxnBot-releases/releases/tag/v2.2.0) 下载 `xxnBot-2.2.0-arm64.dmg` 与 `SHA256SUMS.txt`。
 2. 在终端核对文件完整性：
    ```bash
    shasum -a 256 -c SHA256SUMS.txt
    ```
-   确认输出 `xxnBot-2.1.0-arm64.dmg: OK` 且摘要为 `cb4aadf95f2594bffab84fcef0673711871d681793d521eee57253c26640d2df`。
-3. 双击打开 `xxnBot-2.1.0-arm64.dmg`，将 `xxnBot.app` 拖入 `/Applications`（升级时选择「替换」即可，本地聊天记录、记忆与配置位于 `~/Library/Application Support/xxnBot-v2`，不受覆盖影响）。
+   确认输出 `xxnBot-2.2.0-arm64.dmg: OK` 且摘要为 `208de1ebd4077e5b24610a30f6d187a1b6d49f4f20a5bf40a7f90aa5f6bc71ef`。
+3. 双击打开 `xxnBot-2.2.0-arm64.dmg`，将 `xxnBot.app` 拖入 `/Applications`（升级时选择「替换」即可，本地聊天记录、记忆与配置位于 `~/Library/Application Support/xxnBot-v2`，不受覆盖影响）。
 4. 首次安装或覆盖升级后，在终端执行脱困命令清除 macOS 隔离属性：
    ```bash
    xattr -cr /Applications/xxnBot.app
@@ -63,15 +63,14 @@ xxnBot 是一款运行在 macOS（Apple Silicon `arm64`）上的本地 AI 聊天
 
 ## 首次引导初始化
 
-全新安装首次启动时，应用会进入 4 步初始化引导（`欢迎 → 应用锁 → 连上模型 → 完成`）；已有历史数据的老用户升级后会自动跳过引导直接进入主界面。
+全新安装首次启动时，应用会进入 3 步初始化引导（`欢迎 → 连上模型 → 完成`）；已有历史数据的老用户升级后会自动跳过引导直接进入主界面。
 
 1. **欢迎**：选择浅色/深色/跟随系统主题；可直接点「开始」，或点「从备份恢复」导入已有 `.xxnbot-backup` 备份。
-2. **应用锁（可选）**：按需开启 Touch ID / macOS 登录密码锁定；锁定界面不影响后台任务继续运行，系统通知不暴露聊天正文。
-3. **连上模型**（与「设置 → 模型」完全统一）：
+2. **连上模型**（与「设置 → 模型」完全统一）：
    - 从现役 4 种协议中选择一种：`OpenAI Responses`、`OpenAI Chat Completions`、`Anthropic Messages`、`Google Gemini (原生)`（选定协议后会自动带出默认接口地址，也可手动修改为兼容网关地址）；
    - 填写连接名称，点击「设置 API Key」在独立安全窗口中录入密钥（直接写入 macOS 登录钥匙串，不落明文数据库或日志）；
    - 点击「测试连接」并拉取模型列表勾选所需模型（若网关未提供目录接口，可手动输入 Model ID）；也可先点「稍后配置」跳过。
-4. **完成**：确认配置摘要，点击「开始聊天」。
+3. **完成**：确认配置摘要，点击「开始聊天」。
 
 ## 快速上手指引
 
