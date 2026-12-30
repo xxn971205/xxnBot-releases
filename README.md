@@ -1,7 +1,7 @@
 <h1 align="center">xxnBot</h1>
 <p align="center"><strong>在 Mac 上和 Xxn 聊天，让多个 Bot 分工，把结果直接带回你的文件。</strong></p>
 <p align="center">
-  <code>v2.4.0</code> · <code>macOS 13+ · Apple Silicon arm64</code> · <code>本地优先</code> · <code>钥匙串 · 密钥零明文存储</code>
+  <code>v2.5.0</code> · <code>macOS 13+ · Apple Silicon arm64</code> · <code>本地优先</code> · <code>钥匙串 · 密钥零明文存储</code>
 </p>
 <p align="center">
   <a href="#一键安装">一键安装</a>　·　<a href="#版本速览图解">版本速览图解</a>　·　<a href="#图解手册">图解手册</a>　·　<a href="#核心能力">核心能力</a>　·　<a href="#权限与安全">权限与安全</a>　·　<a href="#常见排障">常见排障</a>
@@ -9,21 +9,21 @@
 
 ## 一键安装
 
-**[下载 xxnBot v2.4.0 ↗](https://github.com/xxn971205/xxnBot-releases/releases/download/v2.4.0/xxnBot-2.4.0-arm64.dmg)**　 · 　[校验文件](https://github.com/xxn971205/xxnBot-releases/releases/download/v2.4.0/SHA256SUMS.txt)　 · 　[手动安装](#手动安装)
+**[下载 xxnBot v2.5.0 ↗](https://github.com/xxn971205/xxnBot-releases/releases/download/v2.5.0/xxnBot-2.5.0-arm64.dmg)**　 · 　[校验文件](https://github.com/xxn971205/xxnBot-releases/releases/download/v2.5.0/SHA256SUMS.txt)　 · 　[手动安装](#手动安装)
 
 ### 致本机 AI Agent：一键自动安装 / 覆盖升级指令
 
 把下面整段复制给这台 Mac 上的 AI Agent，安装或升级后请它报告校验结果。
 
 ```text
-请帮我安装（或覆盖升级）xxnBot v2.4.0（macOS arm64），严格执行以下确定性步骤并在每步核对退出码：
+请帮我安装（或覆盖升级）xxnBot v2.5.0（macOS arm64），严格执行以下确定性步骤并在每步核对退出码：
 1. 确认当前设备为 macOS arm64（uname -sm 应为 Darwin arm64），若不是则停止并告知我。
 2. 创建临时目录 TMP_DIR=$(mktemp -d /tmp/xxnbot-install.XXXXXX)，从官方发布页下载：
-   - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.4.0/xxnBot-2.4.0-arm64.dmg
-   - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.4.0/SHA256SUMS.txt
-3. 在 $TMP_DIR 内执行 `shasum -a 256 -c SHA256SUMS.txt`，并确认校验值严格等于 `4db5c7aef9a76bb4b99f3210b69ca3fa8e15096d36474b9e6e872e44daeac907`；若校验失败立刻停止并删除 $TMP_DIR。
+   - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.5.0/xxnBot-2.5.0-arm64.dmg
+   - https://github.com/xxn971205/xxnBot-releases/releases/download/v2.5.0/SHA256SUMS.txt
+3. 在 $TMP_DIR 内执行 `shasum -a 256 -c SHA256SUMS.txt`，并确认校验值严格等于 `32c441cbd461bc86469d5957377fd38d29820324a37a97bd23c2f46b5b39aec1`；若校验失败立刻停止并删除 $TMP_DIR。
 4. 若 xxnBot 正在运行，先温和退出（`osascript -e 'quit app "xxnBot"'` 并等待退出）。
-5. 只读挂载 DMG：`MOUNT_OUT=$(hdiutil attach -readonly -nobrowse -noidme "$TMP_DIR/xxnBot-2.4.0-arm64.dmg")`，提取挂载点，将 `xxnBot.app` 完整覆盖复制到 `/Applications/xxnBot.app`（先移除旧 `/Applications/xxnBot.app` 再 `ditto` 复制）。
+5. 只读挂载 DMG：`MOUNT_OUT=$(hdiutil attach -readonly -nobrowse -noidme "$TMP_DIR/xxnBot-2.5.0-arm64.dmg")`，提取挂载点，将 `xxnBot.app` 完整覆盖复制到 `/Applications/xxnBot.app`（先移除旧 `/Applications/xxnBot.app` 再 `ditto` 复制）。
 6. 执行 `xattr -cr /Applications/xxnBot.app` 清除 macOS 下载隔离属性（避免 Gatekeeper 误报「已损坏」）。
 7. 卸载 DMG（`hdiutil detach`）并删除 `$TMP_DIR`（严禁在 `/tmp` 残留临时文件），验证 `hdiutil info` 无残留挂载。
 8. 执行 `open -a /Applications/xxnBot.app` 启动应用并汇报版本号与校验结果。
@@ -31,16 +31,16 @@
 
 ### 当前版本与校验信息
 
-| 版本 | [v2.4.0 · 查看发布说明](https://github.com/xxn971205/xxnBot-releases/releases/tag/v2.4.0) |
+| 版本 | [v2.5.0 · 查看发布说明](https://github.com/xxn971205/xxnBot-releases/releases/tag/v2.5.0) |
 | :--- | :--- |
-| 发布日期 | 2026-12-29 |
-| 安装包 | `xxnBot-2.4.0-arm64.dmg` |
-| SHA-256 | `4db5c7aef9a76bb4b99f3210b69ca3fa8e15096d36474b9e6e872e44daeac907` |
+| 发布日期 | 2026-12-30 |
+| 安装包 | `xxnBot-2.5.0-arm64.dmg` |
+| SHA-256 | `32c441cbd461bc86469d5957377fd38d29820324a37a97bd23c2f46b5b39aec1` |
 
 ### 手动安装
 
 1. **下载**上面的安装包和 `SHA256SUMS.txt`，放在同一目录。
-2. **核对文件**。在该目录打开终端，执行 `shasum -a 256 -c SHA256SUMS.txt`。确认输出 `xxnBot-2.4.0-arm64.dmg: OK`，并核对校验文件中的摘要与上表一致。任一项不符就停止安装。
+2. **核对文件**。在该目录打开终端，执行 `shasum -a 256 -c SHA256SUMS.txt`。确认输出 `xxnBot-2.5.0-arm64.dmg: OK`，并核对校验文件中的摘要与上表一致。任一项不符就停止安装。
 3. **退出旧版**，双击打开安装包，把 `xxnBot.app` 拖到「应用程序」。升级时选「替换」，聊天记录、记忆和配置保留在本机。
 4. **清除下载隔离属性**。本应用使用固定本地签名，未经 Apple 公证。仅在确认来源和校验结果后，执行 `xattr -cr /Applications/xxnBot.app`。
 5. **打开 xxnBot**。第一次使用请跟随[首次引导](#首次引导)，升级后可直接回到原会话。
@@ -48,7 +48,7 @@
 ## 版本速览图解
 
 <p align="center">
-  <a href="assets/guide/release-v2.4.0.png"><img src="assets/guide/release-v2.4.0.png" alt="xxnBot v2.4.0 新功能一览" width="720" /></a>
+  <a href="assets/guide/release-v2.5.0.png"><img src="assets/guide/release-v2.5.0.png" alt="xxnBot v2.5.0 新功能一览" width="720" /></a>
 </p>
 
 ## 图解手册
